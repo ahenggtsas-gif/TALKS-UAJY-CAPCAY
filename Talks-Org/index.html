@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Publish</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome untuk Ikon -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <!-- Brand Logo -->
+          <div class="brand">
+            <div class="brand-icon"></div>
+            <span class="brand-name">Publish</span>
+          </div>
+
+          <!-- Primary Action Button -->
+          <button type="button" class="btn-create" data-target="page-create">
+            <i class="fa-solid fa-plus"></i> Create New Project
+          </button>
+
+          <!-- Main Menu -->
+          <nav class="menu-section" aria-label="Main Menu">
+            <p class="menu-title">MAIN MENU</p>
+            <ul class="menu-list">
+              <li>
+                <a href="#" class="menu-item active" data-target="page-dashboard">
+                  <i class="fa-solid fa-border-all"></i>
+                  <span>Dashboard</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="menu-item" data-target="page-projects">
+                  <i class="fa-regular fa-folder"></i>
+                  <span>Projects</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="menu-item" data-target="page-calendar">
+                  <i class="fa-regular fa-calendar"></i>
+                  <span>Calendar</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="menu-item" data-target="page-members">
+                  <i class="fa-solid fa-user-group"></i>
+                  <span>Members</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="menu-item" data-target="page-templates">
+                  <i class="fa-regular fa-file-lines"></i>
+                  <span>Templates</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <!-- Recent Projects (dirender dari seed.js / localStorage) -->
+          <div class="menu-section">
+            <p class="menu-title">RECENT PROJECTS</p>
+            <ul id="sidebar-project-list" class="project-list"></ul>
+          </div>
+
+          <!-- Help & Info -->
+          <div class="menu-section">
+            <p class="menu-title">HELP &amp; INFO</p>
+            <ul class="menu-list">
+              <li>
+                <a href="#" class="menu-item" data-target="page-about">
+                  <i class="fa-solid fa-circle-info"></i>
+                  <span>About Us</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="menu-item" data-target="page-contact">
+                  <i class="fa-regular fa-envelope"></i>
+                  <span>Contact Us</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="menu-item" data-target="page-faq">
+                  <i class="fa-regular fa-circle-question"></i>
+                  <span>FAQ</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- User Profile Footer + Kontrol Demo SUS -->
+        <div class="sidebar-footer">
+          <div class="user-profile">
+            <div id="profile-avatar" class="avatar avatar-sm">A</div>
+            <div class="user-info">
+              <span id="profile-name" class="user-name">Andi Pratama</span>
+              <span id="profile-role" class="user-role">Admin / Project Lead</span>
+            </div>
+          </div>
+          <div class="demo-controls">
+            <button type="button" id="btn-toggle-role" class="btn-demo" title="Ganti antara mode Admin dan Mode Pantau (Sekretaris)">
+              Mode Pantau
+            </button>
+            <button type="button" id="btn-reset-demo" class="btn-demo btn-demo-danger" title="Kembalikan data ke seed awal untuk responden berikutnya">
+              Reset Demo
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN WRAPPER -->
+      <div class="main-wrapper">
+        <!-- TOPBAR -->
+        <header class="topbar">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="global-search"
+              placeholder="Search tasks, projects, or members..."
+              autocomplete="off"
+            />
+            <div id="search-results" class="search-results is-hidden"></div>
+          </div>
+          <div class="topbar-actions">
+            <button
+              type="button"
+              id="btn-notification"
+              class="btn-notification"
+              title="Notifications"
+            >
+              <i class="fa-regular fa-bell"></i>
+              <span id="notif-dot" class="notif-dot"></span>
+            </button>
+            <div id="notif-dropdown" class="notif-dropdown is-hidden">
+              <div class="notif-header">Notifications</div>
+              <ul id="notif-list" class="notif-list"></ul>
+            </div>
+            <div id="topbar-avatar" class="avatar avatar-sm bg-purple">A</div>
+          </div>
+        </header>
+
+        <!-- Banner Alert & Mode Pantau -->
+        <div id="org-urgent-banner" class="alert-banner urgent is-hidden">
+          <strong>[URGENT ORG]</strong> Batas akhir pengumpulan RAB Q4.
+        </div>
+        <div id="oversight-banner" class="banner-pantau is-hidden">
+          Mode Pantau Aktif (Read-Only): perubahan data dikunci untuk peran Sekretaris.
+        </div>
+
+        <!-- CONTENT AREA -->
+        <main class="content">
+          <!-- 1. SECTION: DASHBOARD -->
+          <section id="page-dashboard" class="tab-content active">
+            <div class="greeting">
+              <p id="dashboard-date" class="date-text"></p>
+              <h1 id="dashboard-greeting">Selamat Datang Kembali, Andi!</h1>
+              <p class="subtitle">
+                Berikut ringkasan tugas dan progres proyek tim kamu hari ini.
+              </p>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <span id="stat-completed" class="stat-number green">0</span>
+                <div class="stat-label">Tasks Completed</div>
+                <div id="stat-completed-sub" class="stat-sub"></div>
+              </div>
+              <div class="stat-card">
+                <span id="stat-projects" class="stat-number purple">0</span>
+                <div class="stat-label">Active Projects</div>
+                <div id="stat-projects-sub" class="stat-sub"></div>
+              </div>
+              <div class="stat-card">
+                <span id="stat-pending" class="stat-number yellow">0</span>
+                <div class="stat-label">Pending Tasks</div>
+                <div id="stat-pending-sub" class="stat-sub"></div>
+              </div>
+            </div>
+
+            <div class="tasks-section">
+              <div class="section-header">
+                <h2>My Tasks Today</h2>
+                <a href="#" class="view-all" data-target="page-projects">Lihat Semua</a>
+              </div>
+              <div id="dashboard-task-list" class="task-list"></div>
+            </div>
+
+            <div class="mentions-section">
+              <div class="section-header">
+                <div class="mentions-title">
+                  <span class="at-icon">@</span>
+                  <h2>Recent Mentions</h2>
+                  <span id="mention-count" class="badge-count">0</span>
+                </div>
+              </div>
+              <div id="dashboard-mention-list" class="mention-list"></div>
+            </div>
+          </section>
+
+          <!-- 2. SECTION: PROJECTS -->
+          <section id="page-projects" class="tab-content">
+            <div class="greeting">
+              <h1>All Projects</h1>
+              <p class="subtitle">
+                Kelola seluruh proyek aktif, arsip, dan status pengerjaan tim. Klik kartu proyek untuk membuka detail dan tugas.
+              </p>
+            </div>
+            <div id="projects-grid" class="stats-grid"></div>
+          </section>
+
+          <!-- 3. SECTION: PROJECT DETAIL (dinamis untuk semua proyek termasuk proyek baru) -->
+          <section id="page-project-detail" class="tab-content">
+            <button type="button" class="btn-secondary btn-back" data-target="page-projects">
+              <i class="fa-solid fa-arrow-left"></i> Kembali ke All Projects
+            </button>
+
+            <div class="greeting">
+              <p class="date-text">PROJECT DETAIL</p>
+              <h1 class="detail-title">
+                <span id="detail-project-dot" class="dot purple"></span>
+                <span id="detail-project-name"></span>
+              </h1>
+              <p id="detail-project-desc" class="subtitle"></p>
+              <p id="detail-project-meta" class="date-text detail-meta"></p>
+              <div class="progress-bar detail-progress">
+                <div id="detail-project-progress" class="progress-fill purple" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="tasks-section">
+              <div class="section-header">
+                <h2>Project Tasks</h2>
+              </div>
+              <div id="detail-task-list" class="task-list"></div>
+            </div>
+
+            <div class="stat-card">
+              <form id="add-task-form" class="simple-form">
+                <h3 class="card-title">Tambah Tugas Baru</h3>
+                <div class="inline-task-row">
+                  <div class="form-group">
+                    <label for="new-task-title">Judul Tugas</label>
+                    <input
+                      type="text"
+                      id="new-task-title"
+                      placeholder="Contoh: Finalisasi proposal acara"
+                    />
+                  </div>
+                  <div class="form-group form-group-sm">
+                    <label for="new-task-priority">Prioritas</label>
+                    <select id="new-task-priority">
+                      <option value="high">High</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="low">Low</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" id="add-task-btn" class="btn-create btn-inline">
+                  <i class="fa-solid fa-plus"></i> Tambah Tugas
+                </button>
+                <p id="task-readonly-note" class="calendar-note is-hidden">
+                  Mode Pantau aktif: penambahan dan perubahan tugas dikunci.
+                </p>
+              </form>
+            </div>
+          </section>
+
+          <!-- 4. SECTION: CALENDAR -->
+          <section id="page-calendar" class="tab-content">
+            <div class="greeting">
+              <h1>Schedule &amp; Calendar</h1>
+              <p class="subtitle">
+                Jadwal publikasi, rapat tim, dan tenggat waktu bulan Desember 2026.
+              </p>
+            </div>
+
+            <div id="upcoming-events-list" class="task-list"></div>
+
+            <div class="calendar-header">
+              <div>
+                <h2 id="calendar-month-label">Kalender Program Kerja</h2>
+                <p class="calendar-subtitle">
+                  Jadwal rapat, tenggat tugas, dan milestone organisasi.
+                </p>
+              </div>
+              <div class="calendar-controls">
+                <button type="button" id="cal-prev-month" class="btn-secondary">
+                  Bulan Lalu
+                </button>
+                <button type="button" id="cal-today" class="btn-secondary">
+                  Hari Ini
+                </button>
+                <button type="button" id="cal-next-month" class="btn-secondary">
+                  Bulan Depan &gt;
+                </button>
+              </div>
+            </div>
+
+            <div class="calendar-layout">
+              <div class="calendar-grid-wrap">
+                <div class="calendar-weekdays">
+                  <div>Min</div>
+                  <div>Sen</div>
+                  <div>Sel</div>
+                  <div>Rab</div>
+                  <div>Kam</div>
+                  <div>Jum</div>
+                  <div>Sab</div>
+                </div>
+                <div id="calendar-days" class="calendar-days"></div>
+              </div>
+
+              <div class="calendar-sidebar">
+                <h3 id="calendar-selected-label">Agenda Tanggal Terpilih</h3>
+                <ul id="calendar-event-list" class="calendar-event-list"></ul>
+
+                <form id="calendar-event-form" class="calendar-form" action="#" method="post">
+                  <h4>Tambah Agenda Lokal</h4>
+                  <label for="cal-event-title">Judul Agenda</label>
+                  <input
+                    type="text"
+                    id="cal-event-title"
+                    name="cal_event_title"
+                    placeholder="Contoh: Rapat evaluasi divisi"
+                  />
+
+                  <label for="cal-event-tag">Jenis</label>
+                  <select id="cal-event-tag" name="cal_event_tag">
+                    <option value="rapat">Rapat</option>
+                    <option value="deadline">Deadline</option>
+                    <option value="event">Event</option>
+                  </select>
+
+                  <button type="submit" id="cal-add-btn" class="btn-primary">
+                    Simpan Agenda
+                  </button>
+                  <p id="cal-readonly-note" class="calendar-note is-hidden">
+                    Mode Pantau aktif: penambahan agenda dikunci.
+                  </p>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. SECTION: MEMBERS -->
+          <section id="page-members" class="tab-content">
+            <div class="greeting">
+              <h1>Team Members</h1>
+              <p class="subtitle">
+                Daftar anggota aktif yang berkolaborasi di workspace Publish.
+              </p>
+            </div>
+            <div id="members-list" class="mention-list"></div>
+          </section>
+
+          <!-- 6. SECTION: TEMPLATES -->
+          <section id="page-templates" class="tab-content">
+            <div class="greeting">
+              <h1>Project Templates</h1>
+              <p class="subtitle">
+                Mulai proyek lebih cepat dengan kerangka kerja siap pakai. Klik template untuk mengisi form proyek baru.
+              </p>
+            </div>
+            <div id="templates-grid" class="stats-grid"></div>
+          </section>
+
+          <!-- 7. SECTION: CREATE NEW PROJECT -->
+          <section id="page-create" class="tab-content">
+            <div class="greeting">
+              <h1>Create New Project</h1>
+              <p class="subtitle">Buat ruang kerja proyek baru untuk tim kamu.</p>
+            </div>
+            <div class="stat-card">
+              <form id="create-project-form" class="simple-form" action="#">
+                <div class="form-group">
+                  <label for="new-proj-name">Nama Proyek</label>
+                  <input
+                    type="text"
+                    id="new-proj-name"
+                    placeholder="Contoh: Website Profil Organisasi"
+                  />
+                </div>
+                <div class="inline-task-row">
+                  <div class="form-group">
+                    <label for="new-proj-category">Kategori</label>
+                    <select id="new-proj-category">
+                      <option value="Event">Event</option>
+                      <option value="Development">Development</option>
+                      <option value="HR & Internal">HR &amp; Internal</option>
+                      <option value="Publikasi">Publikasi</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="new-proj-color">Warna Label</label>
+                    <select id="new-proj-color">
+                      <option value="purple">Ungu</option>
+                      <option value="blue">Biru</option>
+                      <option value="green">Hijau</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="new-proj-desc">Deskripsi Singkat</label>
+                  <textarea
+                    id="new-proj-desc"
+                    rows="3"
+                    cols="30"
+                    placeholder="Tuliskan tujuan dan target proyek ini..."
+                  ></textarea>
+                </div>
+                <button
+                  type="submit"
+                  id="create-project-btn"
+                  class="btn-create btn-inline"
+                >
+                  Simpan Proyek
+                </button>
+                <p id="create-readonly-note" class="calendar-note is-hidden">
+                  Mode Pantau aktif: pembuatan proyek baru dikunci.
+                </p>
+              </form>
+            </div>
+          </section>
+
+          <!-- 8. SECTION: ABOUT US -->
+          <section id="page-about" class="tab-content">
+            <div class="greeting">
+              <h1>About Publish</h1>
+              <p class="subtitle">
+                Platform manajemen proyek dan kolaborasi publikasi modern.
+              </p>
+            </div>
+            <div class="stat-card">
+              <p class="mention-quote">
+                <strong>Publish</strong> dirancang untuk membantu tim organisasi, mahasiswa, dan kreator mengelola alur kerja, jadwal konten, serta pembagian tugas dalam satu antarmuka yang bersih dan terpusat.
+              </p>
+            </div>
+          </section>
+
+          <!-- 9. SECTION: CONTACT US -->
+          <section id="page-contact" class="tab-content">
+            <div class="greeting">
+              <h1>Contact Us</h1>
+              <p class="subtitle">
+                Punya pertanyaan atau masukan? Hubungi tim support kami.
+              </p>
+            </div>
+            <div class="stat-card">
+              <form id="contact-form" class="simple-form" action="#">
+                <div class="form-group">
+                  <label for="contact-subject">Subjek Pesan</label>
+                  <input
+                    type="text"
+                    id="contact-subject"
+                    placeholder="Kendala teknis / Saran fitur"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="contact-message">Pesan</label>
+                  <textarea
+                    id="contact-message"
+                    rows="3"
+                    cols="30"
+                    placeholder="Tuliskan detail pesan kamu di sini..."
+                  ></textarea>
+                </div>
+                <button type="submit" class="btn-create btn-inline">
+                  Kirim Pesan
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <!-- 10. SECTION: FAQ -->
+          <section id="page-faq" class="tab-content">
+            <div class="greeting">
+              <h1>Frequently Asked Questions</h1>
+              <p class="subtitle">
+                Pertanyaan yang paling sering diajukan seputar penggunaan Publish.
+              </p>
+            </div>
+            <div class="mention-list">
+              <div class="stat-card">
+                <h3 class="card-title">Bagaimana cara menambahkan anggota ke proyek?</h3>
+                <p class="stat-sub">
+                  Buka menu Members di sidebar untuk melihat daftar anggota tim yang aktif di workspace ini.
+                </p>
+              </div>
+              <div class="stat-card">
+                <h3 class="card-title">Apakah status tugas bisa diubah langsung?</h3>
+                <p class="stat-sub">
+                  Ya, cukup klik pada kartu tugas di Dashboard atau halaman Detail Proyek untuk menandainya selesai. Perubahan tersimpan otomatis di browser ini.
+                </p>
+              </div>
+              <div class="stat-card">
+                <h3 class="card-title">Mengapa form terkunci saat Mode Pantau aktif?</h3>
+                <p class="stat-sub">
+                  Mode Pantau (peran Sekretaris) bersifat read-only agar data tidak berubah secara tidak sengaja. Gunakan tombol Mode Pantau di kiri bawah sidebar untuk kembali ke peran Admin.
+                </p>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+    <!-- Load Seed Data terlebih dahulu, lalu logika aplikasi -->
+    <script src="seed.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
