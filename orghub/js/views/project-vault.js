@@ -20,7 +20,7 @@ window.ProjectVaultView = (function () {
     var divSel = D.el("select", { id: "vd-div", className: "form-control" }, project.divisions.map(function (dv) {
       return D.el("option", { value: dv, selected: editDoc && editDoc.division === dv, text: dv });
     }));
-    var urlIn = D.el("input", { type: "url", id: "vd-url", className: "form-control", value: editDoc ? editDoc.driveUrl : "", placeholder: "https://drive.google.com/..." });
+    var urlIn = D.el("input", { type: "url", id: "vd-url", className: "form-control", value: editDoc ? editDoc.driveUrl : "", placeholder: "[https://drive.google.com/](https://drive.google.com/)..." });
     var tagsIn = D.el("input", { type: "text", id: "vd-tags", className: "form-control", value: editDoc ? (editDoc.tags || []).join(", ") : "", placeholder: "proposal, resmi, fakultas" });
     var descIn = D.el("textarea", { id: "vd-desc", className: "form-control", rows: "2", value: editDoc ? editDoc.description : "", placeholder: "Ringkasan isi atau catatan versi dokumen..." });
     var warnEl = D.el("div", { className: "form-warning is-hidden" });
@@ -33,7 +33,7 @@ window.ProjectVaultView = (function () {
         .map(function (d) { return d.title; });
       var hits = D.findSimilarTitles(titleIn.value, titles);
       if (hits.length > 0) {
-        warnEl.textContent = "Peringatan duplikasi/typo: mirip dengan "" + hits[0].title + "" (" + hits[0].reason + "). Pastikan tidak menggandakan tautan yang sama.";
+        warnEl.textContent = "Peringatan duplikasi/typo: mirip dengan \"" + hits[0].title + "\" (" + hits[0].reason + "). Pastikan tidak menggandakan tautan yang sama.";
         warnEl.classList.remove("is-hidden");
       } else {
         warnEl.classList.add("is-hidden");
@@ -103,7 +103,7 @@ window.ProjectVaultView = (function () {
                 comments: []
               });
               window.AppStore.logActivity(project.id, "Menambah tautan ke File Vault", title);
-              UI.toast("Tautan "" + title + "" ditambahkan ke File Vault.", "success");
+              UI.toast("Tautan \"" + title + "\" ditambahkan ke File Vault.", "success");
             }
             UI.closeModal();
             rerender();
@@ -156,6 +156,7 @@ window.ProjectVaultView = (function () {
           if (!Array.isArray(doc.comments)) { doc.comments = []; }
           doc.comments.push({ id: window.AppStore.uid("dc"), authorId: user.id, text: v, createdAt: window.AppStore.nowIso() });
           window.AppStore.save();
+          if (typeof rerender === "function") { rerender(); }
           openDocCommentsModal(doc, project, user, perm, rerender);
         }
       }));
@@ -202,6 +203,7 @@ window.ProjectVaultView = (function () {
       D.el("div", { className: "toolbar-group" }, [
         D.el("input", {
           type: "search",
+          id: "vault-search-input",
           className: "filter-input",
           style: { minWidth: "220px" },
           placeholder: "Cari judul, tag, kategori, deskripsi...",
@@ -210,8 +212,11 @@ window.ProjectVaultView = (function () {
             searchQuery = e.target.value;
             var pos = e.target.selectionStart;
             rerender();
-            var inp = container.querySelector("input[type='search']");
-            if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (selErr) { /* abaikan */ } }
+            var inp = document.getElementById("vault-search-input");
+            if (inp) {
+              inp.focus();
+              try { inp.setSelectionRange(pos, pos); } catch (selErr) { /* abaikan */ }
+            }
           }
         }),
         perm.canManageProjectDocs && scopeFilter === "aktif"
@@ -277,7 +282,7 @@ window.ProjectVaultView = (function () {
           onClick: function () {
             UI.confirmDialog({
               title: "Arsipkan Dokumen Proker?",
-              message: """ + doc.title + "" akan dipindahkan ke Arsip (Read-Only permanen).",
+              message: "\"" + doc.title + "\" akan dipindahkan ke Arsip (Read-Only permanen).",
               confirmLabel: "Ya, Arsipkan",
               onConfirm: function () {
                 doc.scope = "arsip";
@@ -297,7 +302,7 @@ window.ProjectVaultView = (function () {
           onClick: function () {
             UI.confirmDialog({
               title: "Hapus Tautan?",
-              message: "Hapus tautan "" + doc.title + "" dari File Vault? (Berkas asli di Google Drive tidak ikut terhapus.)",
+              message: "Hapus tautan \"" + doc.title + "\" dari File Vault? (Berkas asli di Google Drive tidak ikut terhapus.)",
               confirmLabel: "Ya, Hapus",
               danger: true,
               onConfirm: function () {

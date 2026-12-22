@@ -8,10 +8,14 @@ window.ProjectDiscussionView = (function () {
 
   function openAddMinutesModal(project, user, rerender) {
     var st = window.AppStore.getState();
+    var defaultDiv = project.divisions.indexOf("Administrasi") !== -1 ? "Administrasi" : project.divisions[0];
     var titleIn = D.el("input", { type: "text", id: "mn-title", className: "form-control", placeholder: "Contoh: Rapat Koordinasi #4" });
     var dateIn = D.el("input", { type: "date", id: "mn-date", className: "form-control", value: st.meta.demoToday });
     var attIn = D.el("input", { type: "text", id: "mn-att", className: "form-control", placeholder: "Nama peserta hadir (pisah koma)" });
     var sumIn = D.el("textarea", { id: "mn-sum", className: "form-control", rows: "3", placeholder: "Keputusan rapat yang disepakati..." });
+    var divSel = D.el("select", { id: "mn-div", className: "form-control" }, project.divisions.map(function (dv) {
+      return D.el("option", { value: dv, selected: dv === defaultDiv, text: dv });
+    }));
     var actIn = D.el("textarea", { id: "mn-act", className: "form-control", rows: "3", placeholder: "Satu poin tindak lanjut per baris (nantinya bisa dikonversi ke Tugas)" });
     var errEl = D.el("p", { className: "form-error is-hidden" });
 
@@ -20,6 +24,7 @@ window.ProjectDiscussionView = (function () {
       D.el("div", { className: "form-group" }, [D.el("label", { htmlFor: "mn-date", text: "Tanggal Rapat" }), dateIn]),
       D.el("div", { className: "form-group" }, [D.el("label", { htmlFor: "mn-att", text: "Peserta Hadir" }), attIn]),
       D.el("div", { className: "form-group full" }, [D.el("label", { htmlFor: "mn-sum", text: "Ringkasan Keputusan *" }), sumIn]),
+      D.el("div", { className: "form-group full" }, [D.el("label", { htmlFor: "mn-div", text: "Divisi Action Items" }), divSel]),
       D.el("div", { className: "form-group full" }, [D.el("label", { htmlFor: "mn-act", text: "Action Items (1 baris = 1 poin tindak lanjut)" }), actIn]),
       D.el("div", { className: "form-group full" }, [errEl])
     ]);
@@ -43,6 +48,7 @@ window.ProjectDiscussionView = (function () {
               errEl.classList.remove("is-hidden");
               return;
             }
+            var chosenDiv = divSel.value || defaultDiv;
             var lines = actIn.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
             st.minutes.unshift({
               id: window.AppStore.uid("min"),
@@ -56,7 +62,7 @@ window.ProjectDiscussionView = (function () {
                 return {
                   id: window.AppStore.uid("ai"),
                   text: line,
-                  division: project.divisions.indexOf("Administrasi") !== -1 ? "Administrasi" : project.divisions[0],
+                  division: chosenDiv,
                   suggestedAssigneeId: null,
                   convertedTaskId: null
                 };

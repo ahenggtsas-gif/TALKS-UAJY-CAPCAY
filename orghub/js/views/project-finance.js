@@ -53,7 +53,7 @@ window.ProjectFinanceView = (function () {
       }));
       var amtIn = D.el("input", { type: "number", id: "rb-amount", className: "form-control", min: "1000", step: "500", placeholder: "85000" });
       var dateIn = D.el("input", { type: "date", id: "rb-date", className: "form-control", value: st.meta.demoToday });
-      var urlIn = D.el("input", { type: "url", id: "rb-url", className: "form-control", placeholder: "https://drive.google.com/file/d/..." });
+      var urlIn = D.el("input", { type: "url", id: "rb-url", className: "form-control", placeholder: "[https://drive.google.com/file/d/](https://drive.google.com/file/d/)..." });
       var descIn = D.el("textarea", { id: "rb-desc", className: "form-control", rows: "2", placeholder: "Keterangan keperluan & item yang dibeli..." });
       var errEl = D.el("p", { className: "form-error is-hidden" });
 
@@ -117,7 +117,7 @@ window.ProjectFinanceView = (function () {
               mentionTag: hasProjBendahara ? "@Keuangan" : "@BPH-Inti",
               severity: "info",
               title: "Pengajuan Reimburse Baru",
-              message: user.name + " mengajukan " + D.formatRupiah(newRb.amount) + " untuk "" + title + ""."
+              message: user.name + " mengajukan " + D.formatRupiah(newRb.amount) + " untuk \"" + title + "\"."
             });
           }
 
@@ -135,7 +135,7 @@ window.ProjectFinanceView = (function () {
           D.el("div", { className: "form-group full" }, [D.el("label", { htmlFor: "rb-desc", text: "Catatan Rincian" }), descIn]),
           D.el("div", { className: "form-group full" }, [errEl])
         ]),
-        D.el("button", { type: "submit", className: "btn btn-primary btn-sm" }, [
+        D.el("button", { type: "submit", className: "btn btn-primary btn-sm mt-3" }, [
           D.icon("fa-solid fa-paper-plane"), "Kirim Pengajuan Reimburse"
         ])
       ]);
@@ -242,7 +242,7 @@ window.ProjectFinanceView = (function () {
           onClick: function () {
             UI.confirmDialog({
               title: "Setujui & Tandai Cair?",
-              message: "Verifikasi " + D.formatRupiah(item.amount) + " untuk "" + item.title + "" sudah lengkap dan siap/telah dicairkan.",
+              message: "Verifikasi " + D.formatRupiah(item.amount) + " untuk \"" + item.title + "\" sudah lengkap dan siap/telah dicairkan.",
               confirmLabel: "Ya, Setujui / Cair",
               onConfirm: function () {
                 item.status = "cair";
@@ -294,6 +294,8 @@ window.ProjectFinanceView = (function () {
                     }
                     item.receiptUrl = u;
                     item.status = "diajukan";
+                    item.reviewNote = "";
+                    item.reviewerId = null;
                     item.updatedAt = st.meta.demoToday;
                     window.AppStore.logActivity(project.id, "Mengirim ulang perbaikan nota reimburse", item.title);
                     UI.closeModal();

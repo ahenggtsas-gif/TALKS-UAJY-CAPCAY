@@ -85,7 +85,7 @@ window.OrgView = (function () {
             });
             window.AppStore.logActivity(newId, "Membuat proker baru", name);
             UI.closeModal();
-            UI.toast("Proker "" + name + "" berhasil dibuat.", "success");
+            UI.toast("Proker \"" + name + "\" berhasil dibuat.", "success");
             window.App.refresh();
           }
         })
@@ -307,9 +307,14 @@ window.OrgView = (function () {
     /* Form Pengumuman Urgent Organisasi (khusus ketua_org) */
     if (isKetuaOrg) {
       var alertTitle = D.el("input", { type: "text", id: "org-al-title", className: "form-control", placeholder: "Contoh: Percepatan Izin Ruangan & Rekap Nota" });
-      var alertTag = D.el("select", { id: "org-al-tag", className: "form-control" }, [
-        "@Semua-Pengurus", "@Semua-Koor", "@BPH-Inti", "@CTF-Semua", "@IFEST-Semua", "@SEMNAS-Semua"
-      ].map(function (tg) { return D.el("option", { value: tg, text: tg }); }));
+      var orgTagList = ["@Semua-Pengurus", "@Semua-Koor", "@BPH-Inti"];
+      st.projects.forEach(function (p) {
+        var tg = "@" + p.code + "-Semua";
+        if (orgTagList.indexOf(tg) === -1) { orgTagList.push(tg); }
+      });
+      var alertTag = D.el("select", { id: "org-al-tag", className: "form-control" }, orgTagList.map(function (tg) {
+        return D.el("option", { value: tg, text: tg });
+      }));
       var alertSev = D.el("select", { id: "org-al-sev", className: "form-control" }, [
         D.el("option", { value: "urgent", text: "Urgent (Tampilkan Banner Atas Global)" }),
         D.el("option", { value: "info", text: "Biasa (Masuk Lonceng Notifikasi)" })
@@ -350,7 +355,7 @@ window.OrgView = (function () {
             D.el("div", { className: "form-group" }, [D.el("label", { htmlFor: "org-al-sev", text: "Prioritas" }), alertSev]),
             D.el("div", { className: "form-group full" }, [D.el("label", { htmlFor: "org-al-msg", text: "Pesan" }), alertMsg])
           ]),
-          D.el("button", { type: "submit", className: "btn btn-danger btn-sm" }, [
+          D.el("button", { type: "submit", className: "btn btn-danger btn-sm mt-3" }, [
             D.icon("fa-solid fa-bullhorn"), "Terbitkan Pengumuman"
           ])
         ])

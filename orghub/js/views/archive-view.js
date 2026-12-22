@@ -31,7 +31,7 @@ window.ArchiveView = (function () {
         .map(function (d) { return d.title; });
       var hits = D.findSimilarTitles(titleIn.value, titles);
       if (hits.length > 0) {
-        warnEl.textContent = "Peringatan duplikasi/typo: mirip dengan "" + hits[0].title + "" (" + hits[0].reason + ").";
+        warnEl.textContent = "Peringatan duplikasi/typo: mirip dengan \"" + hits[0].title + "\" (" + hits[0].reason + ").";
         warnEl.classList.remove("is-hidden");
       } else {
         warnEl.classList.add("is-hidden");
@@ -233,7 +233,7 @@ window.ArchiveView = (function () {
           onClick: function () {
             UI.confirmDialog({
               title: "Arsipkan Dokumen?",
-              message: "Setelah dipindahkan ke Arsip Periode Lalu, "" + doc.title + "" menjadi permanen Read-Only (tidak dapat diubah/dihapus).",
+              message: "Setelah dipindahkan ke Arsip Periode Lalu, \"" + doc.title + "\" menjadi permanen Read-Only (tidak dapat diubah/dihapus).",
               confirmLabel: "Ya, Arsipkan",
               onConfirm: function () {
                 doc.scope = "arsip";

@@ -47,7 +47,7 @@ window.ProjectTasksView = (function () {
           mentionTag: "@" + (proj ? proj.code : "PROKER"),
           severity: "info",
           title: "Review Tugas " + task.code,
-          message: user.name + " mengajukan review untuk "" + task.title + ""."
+          message: user.name + " mengajukan review untuk \"" + task.title + "\"."
         });
       }
       UI.toast(task.code + " diajukan untuk review.", "success");
@@ -70,7 +70,7 @@ window.ProjectTasksView = (function () {
           mentionTag: "@" + ((window.AppStore.getUser(task.assigneeId) || { name: "PJ" }).name.split(" ")[0]),
           severity: "info",
           title: "Tugas " + task.code + " Disetujui",
-          message: user.name + " menyetujui "" + task.title + "" sebagai Selesai."
+          message: user.name + " menyetujui \"" + task.title + "\" sebagai Selesai."
         });
       }
       UI.toast(task.code + " disetujui sebagai Selesai!", "success");
@@ -171,14 +171,14 @@ window.ProjectTasksView = (function () {
       var titles = st.tasks.filter(function (t) { return t.projectId === project.id; }).map(function (t) { return t.title; });
       var hits = D.findSimilarTitles(titleIn.value, titles);
       if (hits.length > 0) {
-        warnEl.textContent = "Peringatan duplikasi: mirip dengan "" + hits[0].title + "" (" + hits[0].reason + ").";
+        warnEl.textContent = "Peringatan duplikasi: mirip dengan \"" + hits[0].title + "\" (" + hits[0].reason + ").";
         warnEl.classList.remove("is-hidden");
       } else {
         warnEl.classList.add("is-hidden");
       }
     });
 
-    /* Dynamic sub-task draft inputs (memudahkan T-03!) */
+    /* Dynamic sub-task draft inputs */
     var draftSubs = [];
     var subListWrap = D.el("div", { style: { display: "flex", flexDirection: "column", gap: "6px", marginTop: "6px" } });
     var subInput = D.el("input", { type: "text", className: "form-control", placeholder: "Tambahkan judul sub-tugas..." });
@@ -292,7 +292,7 @@ window.ProjectTasksView = (function () {
               mentionTag: "@" + ((window.AppStore.getUser(newTask.assigneeId) || { name: "PJ" }).name.split(" ")[0]),
               severity: newTask.priority === "urgent" ? "urgent" : "info",
               title: "Tugas Baru: " + newTask.code,
-              message: user.name + " menugaskan "" + newTask.title + "" (tenggat " + D.formatDateShort(newTask.dueDate) + ")."
+              message: user.name + " menugaskan \"" + newTask.title + "\" (tenggat " + D.formatDateShort(newTask.dueDate) + ")."
             });
             UI.closeModal();
             UI.toast("Tugas " + newTask.code + " berhasil dibuat.", "success");
@@ -354,8 +354,8 @@ window.ProjectTasksView = (function () {
             D.el("strong", { text: "Ketergantungan Tugas (FR-19): " }),
             D.el("span", {
               text: upDone
-                ? upTask.code + " ("" + upTask.title + "") sudah Selesai."
-                : "Menunggu " + upTask.code + " ("" + upTask.title + "") — status: " + D.statusLabel(upTask.status) + ", tenggat " + D.formatDateShort(upTask.dueDate) + (upInfo.isOverdue ? " [TERLAMBAT!]" : "")
+                ? upTask.code + " (\"" + upTask.title + "\") sudah Selesai."
+                : "Menunggu " + upTask.code + " (\"" + upTask.title + "\") — status: " + D.statusLabel(upTask.status) + ", tenggat " + D.formatDateShort(upTask.dueDate) + (upInfo.isOverdue ? " [TERLAMBAT!]" : "")
             })
           ])
         ]));
@@ -610,7 +610,7 @@ window.ProjectTasksView = (function () {
         ]),
         D.el("button", {
           type: "button",
-          className: "btn btn-secondary btn-sm",
+          className: "btn btn-secondary btn-sm mt-3",
           text: "Simpan Pengaturan",
           onClick: function () {
             task.dueDate = dueEdit.value || task.dueDate;
@@ -717,7 +717,7 @@ window.ProjectTasksView = (function () {
 
     if (tp.canAddAttachment) {
       var attTitle = D.el("input", { type: "text", className: "form-control", placeholder: "Judul lampiran (contoh: Draft PDF v2)" });
-      var attUrl = D.el("input", { type: "url", className: "form-control", placeholder: "https://drive.google.com/..." });
+      var attUrl = D.el("input", { type: "url", className: "form-control", placeholder: "[https://drive.google.com/](https://drive.google.com/)..." });
       var attErr = D.el("p", { className: "form-error is-hidden" });
       attBox.appendChild(D.el("div", { className: "form-grid" }, [
         D.el("div", { className: "form-group" }, [attTitle]),
@@ -806,7 +806,7 @@ window.ProjectTasksView = (function () {
         onClick: function () {
           UI.confirmDialog({
             title: "Hapus " + task.code + "?",
-            message: "Tugas "" + task.title + "" akan dihapus secara permanen dari proker ini.",
+            message: "Tugas \"" + task.title + "\" akan dihapus secara permanen dari proker ini.",
             confirmLabel: "Ya, Hapus",
             danger: true,
             onConfirm: function () {
@@ -917,6 +917,7 @@ window.ProjectTasksView = (function () {
       viewMode === "list" ? statusFilterSel : null,
       D.el("input", {
         type: "search",
+        id: "task-search-input",
         className: "filter-input",
         placeholder: "Cari kode / judul...",
         value: searchQuery,
@@ -924,8 +925,11 @@ window.ProjectTasksView = (function () {
           searchQuery = e.target.value;
           var pos = e.target.selectionStart;
           rerender();
-          var box = container.querySelector("input[type='search']");
-          if (box) { box.focus(); try { box.setSelectionRange(pos, pos); } catch (selErr) { /* abaikan */ } }
+          var box = document.getElementById("task-search-input");
+          if (box) {
+            box.focus();
+            try { box.setSelectionRange(pos, pos); } catch (selErr) { /* abaikan */ }
+          }
         }
       }),
       perm.canCreateTask

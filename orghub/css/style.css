@@ -1475,9 +1475,9 @@ ol {
 
 .kanban-board {
   display: grid;
-  grid-template-columns: repeat(5, minmax(225px, 1fr));
+  grid-template-columns: repeat(5, minmax(216px, 1fr));
   gap: 12px;
-  min-width: 1160px;
+  min-width: 1128px;
 }
 
 .kanban-col {
@@ -1591,6 +1591,10 @@ ol {
   flex-direction: column;
   gap: 5px;
   margin-bottom: 12px;
+}
+
+.form-grid .form-group {
+  margin-bottom: 0;
 }
 
 .form-group.full {

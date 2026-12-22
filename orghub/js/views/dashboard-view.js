@@ -222,13 +222,14 @@ window.DashboardView = (function () {
             onClick: function () {
               t.status = "review";
               window.AppStore.logActivity(t.projectId, "Mengajukan review untuk tugas " + t.code, t.title);
-              /* Kirim notif ke atasan/koor terkait */
+              /* Kirim notif ke atasan/koor/sekre/bendahara terkait */
               var targets = st.memberships.filter(function (m) {
                 return m.projectId === t.projectId &&
                   m.userId !== user.id &&
                   (m.roles.indexOf("ketua_proker") !== -1 ||
                    (m.roles.indexOf("koordinator") !== -1 && m.division === t.division) ||
-                   (m.roles.indexOf("sekretaris_proker") !== -1 && t.division === "Administrasi"));
+                   (m.roles.indexOf("sekretaris_proker") !== -1 && t.division === "Administrasi") ||
+                   (m.roles.indexOf("bendahara_proker") !== -1 && t.division === "Keuangan"));
               }).map(function (m) { return m.userId; });
               if (targets.length > 0) {
                 window.AppStore.createAlert({
@@ -238,7 +239,7 @@ window.DashboardView = (function () {
                   mentionTag: "@" + (proj ? proj.code : "PROKER"),
                   severity: "info",
                   title: "Review Tugas " + t.code,
-                  message: user.name + " mengajukan review untuk "" + t.title + ""."
+                  message: user.name + " mengajukan review untuk \"" + t.title + "\"."
                 });
               }
               UI.toast(t.code + " berhasil diajukan untuk review!", "success");
